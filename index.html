@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScriptDeck | Conversation Script Runner</title>
+    <meta name="description"
+        content="Configurable step-by-step conversation script runner with response cards, rebuttals, and session analytics.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/src/styles/variables.css">
+    <link rel="stylesheet" href="/src/styles/layout.css">
+    <link rel="stylesheet" href="/src/styles/toolbar.css">
+    <link rel="stylesheet" href="/src/styles/script.css">
+    <link rel="stylesheet" href="/src/styles/rebuttals.css">
+    <link rel="stylesheet" href="/src/styles/sidebar.css">
+</head>
+
+<body data-theme="light">
+
+    <!-- ═══════════════ TOOLBAR ═══════════════ -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="brand">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>ScriptDeck</span>
+            </div>
+            <div class="toolbar-divider"></div>
+            <div class="step-nav" id="stepNav"></div>
+        </div>
+
+        <div class="toolbar-center">
+            <div class="call-timer">
+                <i class="fa-solid fa-phone"></i>
+                <span id="callTimer">00:00</span>
+            </div>
+        </div>
+
+        <div class="toolbar-right">
+            <button id="editBtn" class="icon-btn" title="Edit Script">
+                <i class="fa-solid fa-pen"></i>
+                <span>Edit Script</span>
+            </button>
+            <button id="undoBtn" class="icon-btn disabled" title="Undo">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="redoBtn" class="icon-btn disabled" title="Redo">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <div class="toolbar-divider"></div>
+            <button id="analyticsBtn" class="icon-btn" title="Session Analytics">
+                <i class="fa-solid fa-chart-bar"></i>
+            </button>
+            <button id="historyBtn" class="icon-btn" title="Session History">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </button>
+            <div class="toolbar-divider"></div>
+            <button id="importBtn" class="icon-btn" title="Load Script JSON">
+                <i class="fa-solid fa-file-import"></i>
+            </button>
+            <button id="exportBtn" class="icon-btn" title="Export Script JSON">
+                <i class="fa-solid fa-file-export"></i>
+            </button>
+            <button id="themeBtn" class="icon-btn" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button id="resetBtn" class="icon-btn danger" title="Reset Call">
+                <i class="fa-solid fa-arrow-rotate-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ FORMAT TOOLBAR ═══════════════ -->
+    <div class="format-toolbar edit-only">
+        <button onclick="window.SD.formatText('bold')" title="Bold"><i class="fa-solid fa-bold"></i></button>
+        <button onclick="window.SD.formatText('italic')" title="Italic"><i class="fa-solid fa-italic"></i></button>
+        <button onclick="window.SD.formatText('underline')" title="Underline"><i
+                class="fa-solid fa-underline"></i></button>
+        <div class="toolbar-divider"></div>
+        <button onclick="window.SD.insertSpan('hl-key')" class="hl-btn key" title="Key Point">K</button>
+        <button onclick="window.SD.insertSpan('hl-value')" class="hl-btn value" title="Value Prop">V</button>
+        <button onclick="window.SD.insertSpan('hl-warn')" class="hl-btn warn" title="Warning">W</button>
+        <button onclick="window.SD.insertSpan('hl-cta')" class="hl-btn cta" title="Call to Action">C</button>
+        <div class="toolbar-divider"></div>
+        <button onclick="window.SD.nuclearTx()" title="Clear Formatting"><i class="fa-solid fa-eraser"></i></button>
+        <button onclick="window.SD.saveState()" title="Save Changes"><i class="fa-solid fa-floppy-disk"></i></button>
+    </div>
+
+    <!-- ═══════════════ MAIN LAYOUT ═══════════════ -->
+    <div class="main-grid">
+
+        <!-- LEFT: Script Cards -->
+        <div class="panel panel-script">
+            <div id="scriptContainer" class="script-container"></div>
+        </div>
+
+        <!-- RIGHT: Rebuttals + Sidebar -->
+        <div class="panel panel-rebuttals">
+            <!-- Rebuttal Search -->
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-shield-halved"></i> Response Cards</h3>
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="rebuttalSearch" placeholder="Search responses...">
+                </div>
+            </div>
+
+            <!-- Category Chips -->
+            <div id="chipContainer" class="chip-container"></div>
+
+            <!-- Rebuttal Cards -->
+            <div id="rebuttalContainer" class="rebuttal-container"></div>
+
+            <button id="addRebuttalBtn" class="add-rebuttal-btn edit-only-block">
+                <i class="fa-solid fa-plus"></i> Add Response
+            </button>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Checklist -->
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-list-check"></i> Call Checklist</h3>
+            </div>
+            <div id="checklistContainer" class="checklist-container"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ANALYTICS MODAL ═══════════════ -->
+    <div id="analyticsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-chart-bar"></i> Session Analytics</h3>
+                <button class="close-modal" onclick="window.SD.closeModal('analyticsModal')"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="analyticsContent" class="analytics-content"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ HISTORY MODAL ═══════════════ -->
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Session History</h3>
+                <button class="close-modal" onclick="window.SD.closeModal('historyModal')"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="historyContent" class="history-content"></div>
+        </div>
+    </div>
+
+    <!-- Hidden import input -->
+    <input type="file" id="importFile" accept=".json" style="display:none">
+
+    <!-- App Entry -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

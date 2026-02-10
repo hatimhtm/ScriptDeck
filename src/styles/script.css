@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════════════
+   ScriptDeck — Script Cards (Left Panel)
+   ═══════════════════════════════════════════════════ */
+
+.script-container {
+    padding: 24px;
+}
+
+.script-card {
+    display: none;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition);
+}
+
+.script-card.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.script-card .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+}
+
+.script-card .content-area {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-primary);
+    outline: none;
+}
+
+.script-card .content-area h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.script-card .content-area h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 12px;
+    color: var(--text-secondary);
+}
+
+.script-card .content-area ul,
+.script-card .content-area ol {
+    padding-left: 24px;
+    margin: 8px 0;
+}
+
+.script-card .content-area li {
+    margin-bottom: 4px;
+}
+
+.script-card .content-area blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 8px 16px;
+    margin: 12px 0;
+    background: var(--accent-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Edit mode border */
+body.editor-mode .script-card .content-area {
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-top: 12px;
+}
+
+/* Step time tracking */
+.step-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
