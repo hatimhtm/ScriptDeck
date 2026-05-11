@@ -6,7 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ScriptDeck | Conversation Script Runner</title>
     <meta name="description"
-        content="Configurable step-by-step conversation script runner with response cards, rebuttals, and session analytics.">
+        content="Keyboard-first conversation script runner — multi-step decks, categorised response cards, call timer, session analytics. Offline-first PWA.">
+    <meta name="theme-color" content="#2563EB">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ScriptDeck — Conversation Script Runner">
+    <meta property="og:description" content="Step-by-step script runner with response cards, timer, and session analytics. Offline-first.">
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="ScriptDeck — Conversation Script Runner">
+    <meta name="twitter:description" content="Step-by-step script runner with response cards, timer, and session analytics.">
+
+    <!-- Favicon — inline SVG gradient S -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%2393C5FD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Inter,sans-serif' font-size='34' font-weight='800' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +31,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
         rel="stylesheet">
 
-    <!-- Icons -->
+    <!-- Icons — pinned for reproducibility -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <!-- Styles -->
@@ -25,6 +41,7 @@
     <link rel="stylesheet" href="/src/styles/script.css">
     <link rel="stylesheet" href="/src/styles/rebuttals.css">
     <link rel="stylesheet" href="/src/styles/sidebar.css">
+    <link rel="stylesheet" href="/src/styles/dialog.css">
 </head>
 
 <body data-theme="light">
@@ -48,14 +65,18 @@
         </div>
 
         <div class="toolbar-right">
-            <button id="editBtn" class="icon-btn" title="Edit Script">
+            <span id="saveIndicator" class="save-indicator" aria-live="polite" title="Auto-save status">
+                <i class="fa-solid fa-cloud-check"></i><span id="saveLabel">Saved</span>
+            </span>
+            <div class="toolbar-divider"></div>
+            <button id="editBtn" class="icon-btn" title="Edit Script (E)">
                 <i class="fa-solid fa-pen"></i>
                 <span>Edit Script</span>
             </button>
-            <button id="undoBtn" class="icon-btn disabled" title="Undo">
+            <button id="undoBtn" class="icon-btn disabled" title="Undo (⌘Z)">
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
-            <button id="redoBtn" class="icon-btn disabled" title="Redo">
+            <button id="redoBtn" class="icon-btn disabled" title="Redo (⌘⇧Z)">
                 <i class="fa-solid fa-rotate-right"></i>
             </button>
             <div class="toolbar-divider"></div>
@@ -69,8 +90,11 @@
             <button id="importBtn" class="icon-btn" title="Load Script JSON">
                 <i class="fa-solid fa-file-import"></i>
             </button>
-            <button id="exportBtn" class="icon-btn" title="Export Script JSON">
+            <button id="exportBtn" class="icon-btn" title="Export as JSON">
                 <i class="fa-solid fa-file-export"></i>
+            </button>
+            <button id="exportMdBtn" class="icon-btn" title="Export as Markdown">
+                <i class="fa-solid fa-file-lines"></i>
             </button>
             <button id="themeBtn" class="icon-btn" title="Toggle Theme">
                 <i class="fa-solid fa-moon"></i>
@@ -165,6 +189,15 @@
 
     <!-- App Entry -->
     <script type="module" src="/src/main.js"></script>
+
+    <!-- Service Worker (offline-first) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => { });
+            });
+        }
+    </script>
 </body>
 
 </html>

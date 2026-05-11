@@ -4,6 +4,7 @@
  */
 
 import stateManager from './state.js';
+import { showConfirm, showAlert } from './dialog.js';
 import { defaultScript, defaultRebuttals, defaultChecklist, rebuttalCategories } from './data.js';
 
 /* ═══════════════  APPLICATION STATE  ═══════════════ */
@@ -433,7 +434,10 @@ function bindEvents() {
             applyState(data);
             snapshot();
             saveState();
-        } catch (err) { alert('Import failed: ' + err.message); }
+            showAlert({ title: 'Imported', message: 'Script loaded from file.' });
+        } catch (err) {
+            showAlert({ title: 'Import failed', message: err.message });
+        }
         e.target.value = '';
     });
 
@@ -446,8 +450,14 @@ function bindEvents() {
         localStorage.setItem('scriptdeck-theme', body.dataset.theme);
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-        if (!confirm('End this call session and reset? Analytics will be saved.')) return;
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+        const ok = await showConfirm({
+            title: 'End this call session?',
+            message: 'Analytics are saved to your session history. The checklist clears and the timer resets — your deck and response cards stay intact.',
+            confirmLabel: 'End session',
+            danger: true,
+        });
+        if (!ok) return;
         endSession();
         resetTimer();
         checklist.forEach(c => c.done = false);
@@ -455,6 +465,11 @@ function bindEvents() {
         expandedRebuttalId = null;
         renderAll();
         saveState();
+    });
+
+    // Markdown export
+    document.getElementById('exportMdBtn').addEventListener('click', () => {
+        stateManager.exportMarkdown(getState());
     });
 
     // Close modals
@@ -590,6 +605,27 @@ function init() {
     stateManager.recordSnapshot(getState());
     bindEvents();
     updateUndoRedoButtons();
+
+    // Save indicator wiring
+    stateManager.onSave(() => paintSaveIndicator());
+    setInterval(paintSaveIndicator, 15_000);
+    paintSaveIndicator();
+}
+
+function paintSaveIndicator() {
+    const el = document.getElementById('saveLabel');
+    const wrap = document.getElementById('saveIndicator');
+    if (!el || !wrap) return;
+    const at = stateManager.lastSavedAt;
+    if (!at) { el.textContent = 'Saved'; return; }
+    const secs = Math.floor((Date.now() - at) / 1000);
+    let txt;
+    if (secs < 3) txt = 'Saved just now';
+    else if (secs < 60) txt = `Saved · ${secs}s ago`;
+    else if (secs < 3600) txt = `Saved · ${Math.floor(secs / 60)}m ago`;
+    else txt = `Saved · ${Math.floor(secs / 3600)}h ago`;
+    el.textContent = txt;
+    wrap.classList.remove('saving');
 }
 
 // Expose to HTML onclick handlers
